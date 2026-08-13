@@ -23,15 +23,17 @@ def create_teacher(username, password, name):
     response = supabase.table("teachers").insert(data).execute()
     return response.data
 
-
 def teacher_login(username, password):
-    response = supabase.table("teachers").select("*").eq("username", username).execute()
+    response = supabase.table("teachers").select( "teacher_id, username, password, name").eq("username", username).execute()
+
     if response.data:
         teacher = response.data[0]
-        if check_pass(password, teacher['password']):
-            return teacher
-    return None
 
+        if check_pass(password, teacher["password"]):
+            teacher.pop("password", None)
+            return teacher
+
+    return None
 
 def get_all_students():
     response = supabase.table('students').select("*").execute()
